@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Valentine's Chocolate Day</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Pacifico&display=swap');
+
+        body { 
+            margin: 0; padding: 0; height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Fredoka One', cursive;
+            background: #ffb6c1 url('bg_hearts.jpg') no-repeat center center fixed;
+            background-size: cover; transition: 0.8s; overflow: hidden;
+        }
+
+        .container {
+            background: rgba(255, 245, 230, 0.96); width: 400px; padding: 30px; 
+            border-radius: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            border: 6px solid #ffb6c1; text-align: center; position: relative;
+        }
+
+        .section { display: none !important; }
+        .section.active { display: block !important; }
+
+        .option { cursor: pointer; width: 45%; transition: 0.3s; display: inline-block; margin: 5px; }
+        .option img { width: 100%; border-radius: 15px; border: 3px solid #ffb6c1; height: 110px; object-fit: cover; }
+
+        #snack-box {
+            position: relative; width: 100%; height: 300px;
+            margin: 10px 0; display: flex; align-items: flex-end; justify-content: center;
+        }
+
+        /* THE WRAPPER IMAGE */
+        #wrap-img { 
+            position: absolute; width: 100%; max-height: 160px; 
+            object-fit: contain; z-index: 10; bottom: 0; 
+        }
+
+        /* THE CSS CHOCOLATE BAR */
+        #choco-bar {
+            position: absolute;
+            width: 160px;
+            height: 220px;
+            z-index: 5;
+            bottom: 20px;
+            border-radius: 8px;
+            transition: transform 0.6s ease, height 0.6s ease;
+            /* Creates a "chunk" pattern with CSS */
+            background: #6d3b1a;
+            background-image: 
+                linear-gradient(rgba(255,255,255,.1) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(255,255,255,.1) 2px, transparent 2px);
+            background-size: 40px 40px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.5), 5px 5px 15px rgba(0,0,0,0.2);
+            transform-origin: bottom;
+        }
+
+        .note { font-family: 'Pacifico'; color: #d63384; font-size: 24px; min-height: 70px; }
+        button { 
+            background: #8B4513; color: white; border: none; padding: 12px 35px; 
+            border-radius: 50px; font-size: 18px; cursor: pointer; z-index: 20; position: relative;
+            box-shadow: 0 4px #5d2e0d;
+        }
+
+        .star { font-size: 45px; cursor: pointer; color: #ccc; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 style="font-family: 'Pacifico'; color: #d63384; margin-top: 0;">Valentine's Day</h1>
+
+        <div id="sec1" class="section active">
+            <p>Pick your favorite treat:</p>
+            <div class="option" onclick="start('kinder_wrap.jpg', '#6d3b1a')">
+                <img src="kinder_wrap.jpg">
+                <p>Kinder</p>
+            </div>
+            <div class="option" onclick="start('silk_wrap.jpg', '#4b2c20')">
+                <img src="silk_wrap.jpg">
+                <p>Silk</p>
+            </div>
+        </div>
+
+        <div id="sec2" class="section">
+            <div id="note-text" class="note">Ready?</div>
+            <div id="snack-box">
+                <div id="choco-bar"></div>
+                <img id="wrap-img" src="">
+            </div>
+            <button id="main-btn" onclick="nextAction()">Open Wrapper</button>
+        </div>
+
+        <div id="sec3" class="section">
+            <p style="font-size: 80px; margin: 5px 0;">🥛</p>
+            <p>Time for some water...</p>
+            <div id="star-row">
+                <span class="star" onclick="rate(1)">★</span>
+                <span class="star" onclick="rate(2)">★</span>
+                <span class="star" onclick="rate(3)">★</span>
+                <span class="star" onclick="rate(4)">★</span>
+                <span class="star" onclick="rate(5)">★</span>
+            </div>
+            <div id="final-msg" style="display:none; margin-top: 15px;">
+                <div style="background:white; padding:15px; border:2px dashed pink; border-radius:15px; font-size: 24px;">"Good girl"</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameState = "closed"; 
+        let biteCount = 0;
+        const messages = ["i love you so much", "you are my adorable girl", "you are my cute my little baby", "My precious girl", "you are mine"];
+
+        function start(wrapImg, chocoColor) {
+            document.body.style.backgroundImage = "url('bg_shelf.jpg')";
+            document.getElementById('wrap-img').src = wrapImg;
+            document.getElementById('choco-bar').style.backgroundColor = chocoColor;
+            
+            document.getElementById('sec1').classList.remove('active');
+            document.getElementById('sec2').classList.add('active');
+        }
+
+        function nextAction() {
+            const bar = document.getElementById('choco-bar');
+            const btn = document.getElementById('main-btn');
+            const note = document.getElementById('note-text');
+
+            if (gameState === "closed") {
+                gameState = "eating";
+                bar.style.transform = "translateY(-140px)"; // Pop up out of wrapper
+                btn.innerText = "Take a bite! 🍫";
+                note.innerText = "Bon Appétit!";
+            } else {
+                if (biteCount < messages.length) {
+                    note.innerText = messages[biteCount];
+                    // The bar physically gets shorter with each bite
+                    let newHeight = 220 - ((biteCount + 1) * 40);
+                    bar.style.height = newHeight + "px";
+                    biteCount++;
+                } else {
+                    document.body.style.backgroundImage = "url('bg_pusheen.jpg')";
+                    document.getElementById('sec2').classList.remove('active');
+                    document.getElementById('sec3').classList.add('active');
+                }
+            }
+        }
+
+        function rate(n) {
+            const stars = document.querySelectorAll('.star');
+            stars.forEach((s, i) => s.style.color = (i < n) ? "#ffbc00" : "#ccc");
+            document.getElementById('final-reward'); // Just for logical flow
+            document.getElementById('final-msg').style.display = "block";
+        }
+    </script>
+</body>
+</html>
